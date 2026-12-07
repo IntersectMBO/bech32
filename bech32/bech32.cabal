@@ -49,8 +49,6 @@ common dependency-extra
     build-depends:extra                           >= 1.7.14     && < 1.9
 common dependency-hspec
     build-depends:hspec                           >= 2.11.7     && < 2.12
-common dependency-memory
-    build-depends:memory                          >= 0.18.0     && < 0.19
 common dependency-optparse-applicative
     build-depends:optparse-applicative            >= 0.18.1.0   && < 0.20
 common dependency-prettyprinter
@@ -96,7 +94,6 @@ executable bech32
     , dependency-base58-bytestring
     , dependency-bytestring
     , dependency-extra
-    , dependency-memory
     , dependency-optparse-applicative
     , dependency-prettyprinter
     , dependency-prettyprinter-ansi-terminal
@@ -130,7 +127,6 @@ test-suite bech32-test
     , dependency-deepseq
     , dependency-extra
     , dependency-hspec
-    , dependency-memory
     , dependency-process
     , dependency-QuickCheck
     , dependency-text
