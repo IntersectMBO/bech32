@@ -12,8 +12,6 @@ import Control.Arrow
     ( left, right )
 import Control.Monad
     ( guard, void )
-import Data.ByteArray.Encoding
-    ( convertFromBase )
 import Data.ByteString.Base58
     ( bitcoinAlphabet, decodeBase58, unAlphabet )
 import Data.Char
@@ -57,7 +55,6 @@ import System.IO
 
 import qualified Codec.Binary.Bech32 as Bech32
 import qualified Codec.Binary.Bech32.Internal as Bech32
-import qualified Data.ByteArray.Encoding as BA
 import qualified Data.ByteString.Base16 as Base16
 import qualified Data.ByteString.Char8 as B8
 import qualified Data.Text as T
@@ -178,7 +175,7 @@ run cmd = case cmd of
         datapart <- either fail pure $
             case detectEncoding (T.unpack source) of
                 Just Base16 -> do
-                    let fromBase16 = convertFromBase BA.Base16 . T.encodeUtf8
+                    let fromBase16 = Base16.decode . T.encodeUtf8
                     dataPartFromBytes <$> fromBase16 source
                 Just Bech32 ->
                     right snd $ left show $ Bech32.decodeLenient source
