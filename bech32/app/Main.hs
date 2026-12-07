@@ -13,7 +13,7 @@ import Control.Arrow
 import Control.Monad
     ( guard, void )
 import Data.ByteArray.Encoding
-    ( convertFromBase, convertToBase )
+    ( convertFromBase )
 import Data.ByteString.Base58
     ( bitcoinAlphabet, decodeBase58, unAlphabet )
 import Data.Char
@@ -58,6 +58,7 @@ import System.IO
 import qualified Codec.Binary.Bech32 as Bech32
 import qualified Codec.Binary.Bech32.Internal as Bech32
 import qualified Data.ByteArray.Encoding as BA
+import qualified Data.ByteString.Base16 as Base16
 import qualified Data.ByteString.Char8 as B8
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
@@ -170,7 +171,7 @@ run cmd = case cmd of
             Left err ->
                 fail (show err)
             Right (_, dataPart) -> do
-                let base16 = convertToBase BA.Base16
+                let base16 = Base16.encode
                 B8.putStrLn $ base16 $ fromJust $ dataPartToBytes dataPart
 
     runEncode hrp source = do
