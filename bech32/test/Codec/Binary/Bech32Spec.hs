@@ -63,6 +63,8 @@ import Data.Word
     ( Word8 )
 import Test.Hspec
     ( Spec, describe, expectationFailure, it, shouldBe, shouldSatisfy )
+import Test.Hspec.QuickCheck
+    ( modifyMaxSuccess )
 import Test.QuickCheck
     ( Arbitrary (..)
     , Positive (..)
@@ -75,7 +77,6 @@ import Test.QuickCheck
     , frequency
     , oneof
     , property
-    , withMaxSuccess
     , (.&&.)
     , (.||.)
     , (===)
@@ -208,27 +209,28 @@ spec = do
                 Bech32.decode (getBech32String v) `shouldBe`
                     Right (humanReadablePart v, unencodedDataPart v)
 
-    describe "Arbitrary Bech32Char" $ do
+    describe "Arbitrary Bech32Char" $ modifyMaxSuccess (const 10000) $ do
 
         it "Generation always produces a valid character." $
-            property $ withMaxSuccess 10000 $ \c ->
+            property $ \c ->
                 let char = getBech32Char c in
                 cover 30 (      isDataChar char) "is a data character: TRUE"  $
                 cover 30 (not $ isDataChar char) "is a data character: FALSE" $
                 isBech32Char char
 
         it "Shrinking always produces valid characters." $
-            property $ withMaxSuccess 10000 $ \c ->
+            property $ \c ->
                 all (isBech32Char . getBech32Char) $ shrink c
 
         it "Shrinking always produces characters with codes that are smaller." $
-            property $ withMaxSuccess 10000 $ \c ->
+            property $ \c ->
                 all (< c) $ shrink (c :: Bech32Char)
 
-    describe "Decoding a corrupted string should fail" $ do
+    describe "Decoding a corrupted string should fail" $
+        modifyMaxSuccess (const 10000) $ do
 
         it "Decoding fails when an adjacent pair of characters is swapped." $
-            property $ withMaxSuccess 10000 $ \s -> do
+            property $ \s -> do
                 let originalString = getBech32String s
                 index <- choose (0, T.length originalString - 2)
                 let prefix = T.take index originalString
@@ -250,7 +252,7 @@ spec = do
                         (Bech32.decode corruptedString `shouldSatisfy` isLeft')
 
         it "Decoding fails when a character is omitted." $
-            property $ withMaxSuccess 10000 $ \s -> do
+            property $ \s -> do
                 let originalString = getBech32String s
                 index <- choose (0, T.length originalString - 1)
                 let char = T.index originalString index
@@ -278,7 +280,7 @@ spec = do
                         && T.all (== 'q') (T.dropEnd 1 suffix))
 
         it "Decoding fails when a character is inserted." $
-            property $ withMaxSuccess 10000 $ \s c -> do
+            property $ \s c -> do
                 let originalString = getBech32String s
                 let char = getBech32Char c
                 index <- choose (0, T.length originalString)
@@ -312,7 +314,7 @@ spec = do
                         && T.all (== 'q') (T.dropEnd 1 suffix))
 
         it "Decoding fails when a single character is mutated." $
-           withMaxSuccess 10000 $ property $ \s c -> do
+           property $ \s c -> do
                 let originalString = getBech32String s
                 index <- choose (0, T.length originalString - 1)
                 let originalChar = T.index originalString index
@@ -336,7 +338,7 @@ spec = do
 
         it "Decoding fails for an upper-case string with a lower-case \
            \character." $
-            withMaxSuccess 10000 $ property $ \s -> do
+            property $ \s -> do
                 let originalString = T.map toUpper $ getBech32String s
                 index <- choose (0, T.length originalString - 1)
                 let prefix = T.take index originalString
@@ -356,7 +358,7 @@ spec = do
 
         it "Decoding fails for a lower-case string with an upper-case \
            \character." $
-            withMaxSuccess 10000 $ property $ \s -> do
+            property $ \s -> do
                 let originalString = T.map toLower $ getBech32String s
                 index <- choose (0, T.length originalString - 1)
                 let prefix = T.take index originalString
