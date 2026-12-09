@@ -23,9 +23,9 @@ import System.Process
 import Test.Hspec
     ( Spec, describe )
 import Test.Hspec.QuickCheck
-    ( prop )
+    ( modifyMaxSuccess, prop )
 import Test.QuickCheck
-    ( Arbitrary (..), choose, vector, withMaxSuccess )
+    ( Arbitrary (..), choose, vector )
 import Test.QuickCheck.Monadic
     ( assert, monadicIO, run )
 
@@ -35,7 +35,7 @@ import qualified Data.Text.Encoding as T
 
 spec :: Spec
 spec =
-    describe "bech32 command-line" $ do
+    describe "bech32 command-line" $ modifyMaxSuccess (const 1000) $ do
         specDecode
         specEncode base16
         specEncode (bech32 "bech32")
@@ -48,7 +48,7 @@ specEncode
     -> Spec
 specEncode encode = prop ("can re-encode encoded strings " <> encode "...") $
     \(MinString str) ->
-        withMaxSuccess 1000 $ monadicIO $ do
+        monadicIO $ do
             out <- run $ readProcess "bech32" ["prefix"] (encode str)
             assert (init out == bech32 "prefix" str)
 
@@ -56,7 +56,7 @@ specEncode encode = prop ("can re-encode encoded strings " <> encode "...") $
 specDecode :: Spec
 specDecode = prop "any bech32 string can be decoded to hex" $
     \(MinString str) ->
-        withMaxSuccess 1000 $ monadicIO $ do
+        monadicIO $ do
             out <- run $ readProcess "bech32" [] (bech32 "bech32" str)
             assert (init out == base16 str)
 
