@@ -35,6 +35,8 @@ common dependency-array
     build-depends:array                           >= 0.5.4.0    && < 0.6
 common dependency-base
     build-depends:base                            >= 4.14.3.0   && < 4.23
+common dependency-base16-bytestring
+    build-depends:base16-bytestring               >= 1.0.2.0    && < 1.1
 common dependency-base58-bytestring
     build-depends:base58-bytestring               >= 0.1.0      && < 0.2
 common dependency-bytestring
@@ -90,6 +92,7 @@ library
 executable bech32
   import:
     , dependency-base
+    , dependency-base16-bytestring
     , dependency-base58-bytestring
     , dependency-bytestring
     , dependency-extra

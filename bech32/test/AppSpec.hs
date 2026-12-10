@@ -10,8 +10,6 @@ import Prelude
 
 import Codec.Binary.Bech32
     ( dataPartFromBytes, humanReadablePartFromText )
-import Data.ByteArray.Encoding
-    ( Base (..), convertToBase )
 import Data.ByteString
     ( ByteString )
 import Data.ByteString.Base58
@@ -28,8 +26,11 @@ import Test.QuickCheck
     ( Arbitrary (..), choose, vector )
 import Test.QuickCheck.Monadic
     ( assert, monadicIO, run )
+import Text.Printf
+    ( printf )
 
 import qualified Codec.Binary.Bech32 as Bech32
+import qualified Data.ByteString as BS
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
 
@@ -61,7 +62,7 @@ specDecode = prop "any bech32 string can be decoded to hex" $
             assert (init out == base16 str)
 
 base16 :: String -> String
-base16 = fromUtf8 . convertToBase Base16 . utf8
+base16 = concatMap (printf "%02x") . BS.unpack . utf8
 
 bech32 :: Text -> String -> String
 bech32 txt = T.unpack . Bech32.encodeLenient hrp . dataPartFromBytes . utf8
