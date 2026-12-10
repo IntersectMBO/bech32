@@ -2,14 +2,7 @@
   description = "bech32";
 
   inputs = {
-    hackageNix = {
-      url = "github:input-output-hk/hackage.nix";
-      flake = false;
-    };
-    haskellNix = {
-      url = "github:input-output-hk/haskell.nix";
-      inputs.hackage.follows = "hackageNix";
-    };
+    haskellNix.url = "github:ican-group/haskell.nix";
     nixpkgs.follows = "haskellNix/nixpkgs-unstable";
     iohkNix.url = "github:input-output-hk/iohk-nix";
     flake-utils.url = "github:hamishmack/flake-utils/hkm/nested-hydraJobs";
@@ -40,7 +33,7 @@
         inherit (nixpkgs) lib;
 
         # see flake `variants` below for alternative compilers
-        defaultCompiler = "ghc965";
+        defaultCompiler = "ghc9124";
         # We use cabalProject' to ensure we don't build the plan for
         # all systems.
         cabalProject = nixpkgs.haskell-nix.cabalProject' ({config, ...}: {
@@ -60,7 +53,7 @@
         flake = cabalProject.flake (
           lib.optionalAttrs (system == "x86_64-linux") {
             # on linux, build/test other supported compilers
-            variants = lib.genAttrs ["ghc8107"] (compiler-nix-name: {
+            variants = lib.genAttrs ["ghc9142"] (compiler-nix-name: {
               inherit compiler-nix-name;
             });
           }
